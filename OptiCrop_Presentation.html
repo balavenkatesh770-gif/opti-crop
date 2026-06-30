@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OptiCrop - Smart Agricultural Production Optimization Engine</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Inter:wght@300;400;500;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --green: #2ed573;
+    --gold: #ffa502;
+    --dark: #0a110d;
+    --card: rgba(18,30,24,0.95);
+    --text: #f1f2f6;
+    --muted: #a4b0be;
+    --border: rgba(46,213,115,0.25);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #050806;
+    color: var(--text);
+  }
+
+  /* ========== SLIDE BASE ========== */
+  .slide {
+    width: 1280px;
+    min-height: 720px;
+    margin: 0 auto 40px auto;
+    background: linear-gradient(135deg, #0a110d 0%, #0d1a10 100%);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    page-break-after: always;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  /* Decorative corner accent */
+  .slide::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(46,213,115,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .slide::after {
+    content: '';
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 250px; height: 250px;
+    background: radial-gradient(circle, rgba(255,165,2,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* ========== SLIDE HEADER BAR ========== */
+  .slide-header {
+    background: linear-gradient(90deg, rgba(46,213,115,0.15) 0%, transparent 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .slide-logo {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--green);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slide-logo .dot {
+    width: 8px; height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--green);
+  }
+
+  .slide-num {
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* ========== SLIDE BODY ========== */
+  .slide-body {
+    padding: 40px 60px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ========== TITLE SLIDE ========== */
+  .title-slide .slide-body {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .title-tag {
+    background: rgba(46,213,115,0.12);
+    border: 1px solid rgba(46,213,115,0.3);
+    color: var(--green);
+    padding: 6px 20px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: inline-block;
+  }
+
+  .main-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 3.8rem;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #f1f2f6 0%, var(--green) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .sub-title {
+    font-size: 1.3rem;
+    color: var(--muted);
+    margin-bottom: 40px;
+    font-weight: 400;
+  }
+
+  .title-divider {
+    width: 80px; height: 3px;
+    background: linear-gradient(90deg, var(--green), var(--gold));
+    border-radius: 2px;
+    margin: 0 auto 40px auto;
+  }
+
+  .title-meta {
+    display: flex;
+    gap: 50px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .meta-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+
+  .meta-value {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* ========== SECTION HEADING ========== */
+  .section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(46,213,115,0.1);
+    border: 1px solid rgba(46,213,115,0.2);
+    color: var(--green);
+    padding: 5px 14px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+
+  .section-badge.gold {
+    background: rgba(255,165,2,0.1);
+    border-color: rgba(255,165,2,0.2);
+    color: var(--gold);
+  }
+
+  .section-badge.blue {
+    background: rgba(30,144,255,0.1);
+    border-color: rgba(30,144,255,0.2);
+    color: #1e90ff;
+  }
+
+  .slide-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 28px;
+  }
+
+  .slide-title .accent {
+    color: var(--green);
+  }
+
+  .slide-title .accent-gold {
+    color: var(--gold);
+  }
+
+  /* ========== CONTENT ELEMENTS ========== */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    flex: 1;
+  }
+
+  .content-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    flex: 1;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: all 0.3s;
+  }
+
+  .card-icon {
+    font-size: 2rem;
+    margin-bottom: 4px;
+  }
+
+  .card h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .card p, .card ul {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .card ul {
+    padding-left: 16px;
+  }
+
+  .card ul li {
+    margin-bottom: 5px;
+  }
+
+  /* ========== FULL-WIDTH TEXT BLOCK ========== */
+  .text-block {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-left: 3px solid var(--green);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+
+  .text-block h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--green);
+  }
+
+  .text-block p, .text-block ul {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .text-block ul {
+    padding-left: 18px;
+  }
+
+  .text-block ul li {
+    margin-bottom: 6px;
+  }
+
+  /* ========== FLOW DIAGRAM ========== */
+  .flow-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    flex: 1;
+    padding: 20px 0;
+  }
+
+  .flow-box {
+    background: rgba(46,213,115,0.08);
+    border: 1px solid rgba(46,213,115,0.25);
+    border-radius: 12px;
+    padding: 16px 20px;
+    text-align: center;
+    min-width: 140px;
+  }
+
+  .flow-box .flow-icon { font-size: 1.8rem; margin-bottom: 6px; }
+  .flow-box .flow-label {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--green);
+  }
+
+  .flow-arrow {
+    font-size: 1.5rem;
+    color: rgba(46,213,115,0.5);
+  }
+
+  /* ========== ER TABLE ========== */
+  .er-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    flex: 1;
+  }
+
+  .er-entity {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(46,213,115,0.2);
+    border-radius: 12px;
+    padding: 16px 20px;
+  }
+
+  .er-entity-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--green);
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(46,213,115,0.15);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pk-tag {
+    background: rgba(46,213,115,0.15);
+    color: var(--green);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .fk-tag {
+    background: rgba(255,165,2,0.15);
+    color: var(--gold);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .er-attr {
+    font-size: 0.82rem;
+    color: var(--muted);
+    padding: 3px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ========== RELATIONSHIP TABLE ========== */
+  .rel-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+
+  .rel-table th {
+    background: rgba(46,213,115,0.1);
+    color: var(--green);
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 700;
+    font-family: 'Outfit', sans-serif;
+  }
+
+  .rel-table td {
+    padding: 10px 14px;
+    color: var(--muted);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .rel-table tr:hover td {
+    background: rgba(255,255,255,0.02);
+    color: var(--text);
+  }
+
+  /* ========== CODE BLOCK ========== */
+  .code-block {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-left: 3px solid var(--gold);
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.82rem;
+    color: #a8ff78;
+    line-height: 1.6;
+    overflow-x: auto;
+    margin-bottom: 14px;
+  }
+
+  .code-block .comment { color: #57606f; }
+  .code-block .keyword { color: #ff7f50; }
+  .code-block .string { color: #2ed573; }
+
+  /* ========== METRIC CARDS ========== */
+  .metric-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .metric-box {
+    flex: 1;
+    min-width: 140px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px;
+    padding: 20px 16px;
+    text-align: center;
+  }
+
+  .metric-num {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--green), #1abc9c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .metric-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  /* ========== STEP LIST ========== */
+  .step-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .step-num {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--green), #1abc9c);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: #000;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .step-content h4 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .step-content p {
+    font-size: 0.84rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ========== TWO-COL LAYOUT ========== */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 28px;
+    flex: 1;
+  }
+
+  .two-col-equal {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    flex: 1;
+  }
+
+  /* ========== CONCLUSION SLIDE ========== */
+  .conclusion-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-top: 10px;
+    flex: 1;
+  }
+
+  .conclusion-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-top: 3px solid var(--green);
+    border-radius: 12px;
+    padding: 22px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .conclusion-card:nth-child(2) { border-top-color: var(--gold); }
+  .conclusion-card:nth-child(3) { border-top-color: #1e90ff; }
+
+  .conclusion-card h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+
+  .conclusion-card p {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  /* ========== FOOTER BAR ========== */
+  .slide-footer {
+    padding: 12px 50px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .footer-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    margin-right: 6px;
+  }
+
+  /* ========== PRINT ========== */
+  @media print {
+    body { background: white; }
+    .slide {
+      margin: 0;
+      border-radius: 0;
+      page-break-after: always;
+      box-shadow: none;
+      width: 100%;
+      min-height: 100vh;
+    }
+  }
+
+  @media (max-width: 1300px) {
+    .slide { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== SLIDE 1: TITLE ===== -->
+<div class="slide title-slide">
+  <div class="slide-header">
+    <div class="slide-logo"><span class="dot"></span> OptiCrop Engine</div>
+    <div class="slide-num">Smart Agricultural Production Optimization System</div>
+  </div>
+  <div class="slide-body">
+    <span class="title-tag">🌾 Internship Project Presentation</span>
+    <h1 class="main-title">Smart Agricultural<br>Production Optimization<br>Engine</h1>
+    <p class="sub-title">OptiCrop — AI-Powered Crop Recommendation & Suitability Assessment System</p>
+    <div class="title-divider"></div>
+    <div class="title-meta">
+      <div class="meta-item">
+        <span class="meta-label">Developed By</span>
+        <span class="meta-value">Ponnaganti Bala Venkatesh</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Domain</span>
+        <span class="meta-value">Agriculture / Machine Learning</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Framework</span>
+        <span class="meta-value">Flask + Scikit-learn</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Accuracy</span>
+        <span class="meta-value">99.3%</span>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span><span class="footer-dot"></span>OptiCrop — Smart Agricultural Production Optimization Engine</span>
+    <span>Slide 1 of 20</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 2: PRE-REQUISITES ===== -->
+<div class="slide">
+  <div class="slide-header">
+    <div class="slide-logo"><span class="dot"></span> OptiCrop Engine</div>
+    <div class="slide-num">Pre-Requisites</div>
+  </div>
+  <div class="slide-body">
+    <span class="section-badge">⚙️ Setup Requirements</span>
+    <h2 class="slide-title">Pre-requisites &amp; <span class="accent">Technology Stack</span></h2>
+    <div class="content-grid">
+      <div>
+        <div class="text-block">
+          <h3>🐍 Programming Language</h3>
+          <ul>
+            <li>Python 3.x — Core development language</li>
+            <li>HTML5 / CSS3 / JavaScript — Front-end interface</li>
+          </ul>
+        </div>
+        <div class="text-block">
+          <h3>📦 Python Libraries</h3>
+          <ul>
+            <li><strong>NumPy &amp; Pandas</strong> — Numerical computation &amp; data handling</li>
+            <li><strong>Matplotlib &amp; Seaborn</strong> — Data visualization</li>
+            <li><strong>Scikit-learn</strong> — ML model building &amp; evaluation</li>
+            <li><strong>SciPy</strong> — Statistical analysis &amp; operations</li>
+            <li><strong>Flask</strong> — Web application framework</li>
+            <li><strong>Pickle</strong> — Model serialization &amp; deployment</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="text-block">
+          <h3>🛠️ Development Tools</h3>
+          <ul>
+            <li>Operating System: Windows / Linux / macOS</li>
+            <li>IDE: Visual Studio Code / PyCharm</li>
+            <li>Jupyter Notebook / Spyder (Analysis)</li>
+            <li>Anaconda Navigator (Environment Management)</li>
+            <li>GitHub (Version Control &amp; Repository)</li>
+          </ul>
+        </div>
+        <div class="text-block">
+          <h3>📊 Dataset</h3>
+          <ul>
+            <li>Source: Kaggle — Crop Recommendation Dataset</li>
+            <li>Records: 2,200 agricultural samples</li>
+            <li>Features: N, P, K, Temperature, Humidity, pH, Rainfall</li>
+            <li>Target: 22 Crop Classes (Rice, Maize, Coffee, etc.)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span><span class="footer-dot"></span>OptiCrop — Smart Agricultural Production Optimization Engine</span>
+    <span>Slide 2 of 20</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 3: PROJECT FLOW ===== -->
+<div class="slide">
+  <div class="slide-header">
+    <div class="slide-logo"><span class="dot"></span> OptiCrop Engine</div>
+    <div class="slide-num">Project Flow</div>
+  </div>
+  <div class="slide-body">
+    <span class="section-badge">🔄 Workflow</span>
+    <h2 class="slide-title">Project <span class="accent">Flow &amp; Architecture</span></h2>
+    <div class="flow-row">
+      <div class="flow-box">
+        <div class="flow-icon">📊</div>
+        <div class="flow-label">Data Collection</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">
+        <div class="flow-icon">🔧</div>
+        <div class="flow-label">Data Pre-processing</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">
+        <div class="flow-icon">🧠</div>
+        <div class="flow-label">Model Building</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">
+        <div class="flow-icon">📈</div>
+        <div class="flow-label">Model Evaluation</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">
+        <div class="flow-icon">🌐</div>
+        <div class="flow-label">Web Application</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">
+        <div class="flow-icon">🌾</div>
+        <div class="flow-label">Crop Prediction</div>
+      </div>
+    </div>
+    <div class="content-grid">
+      <div class="card">
+        <div class="card-icon">📥</div>
+        <h3>Data Pipeline</h3>
+        <p>Crop_recommendation.csv is downloaded from Kaggle. The dataset is loaded using Pandas, validated for null values, and preprocessed using outlier treatment and feature extraction techniques.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🤖</div>
+        <h3>AI Analysis &amp; Decision Making</h3>
+        <p>Machine learning algorithms (K-Means Clustering, Logistic Regression, Random Forest) are trained and evaluated to predict the most suitable crop based on soil and environmental parameters.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🌐</div>
+        <h3>Interactive Application</h3>
+        <p>A Flask web application allows users to input soil and environmental parameters through an interactive form and receive real-time crop recommendations with confidence scores.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📋</div>
+        <h3>Insights &amp; Recommendations</h3>
+        <p>The system generates detailed agricultural recommendations including growing season, ideal pH, required rainfall, expected yield, and farming optimization suggestions for identified crops.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span><span class="footer-dot"></span>OptiCrop — Smart Agricultural Production Optimization Engine</span>
+    <span>Slide 3 of 20</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 4: PROBLEM DEFINITION ===== -->
+<div class="slide">
+  <div class="slide-header">
+    <div class="slide-logo"><span class="dot"></span> OptiCrop Engine</div>
+    <div class="slide-num">Problem Definition</div>
+  </div>
+  <div class="slide-body">
+    <span class="section-badge">🎯 Phase 1</span>
+    <h2 class="slide-title">Define Problem &amp; <span class="accent">Understanding</span></h2>
+    <div class="two-col">
+      <div>
+        <div class="text-block">
+          <h3>🌱 Agricultural Challenges Identified</h3>
+          <ul>
+            <li>Unpredictable crop yields due to changing climatic conditions</li>
+            <li>Inefficient use of soil nutrients (N, P, K) and water resources</li>
+            <li>Lack of data-driven crop selection tools for farmers</li>
+            <li>Difficulty in matching environmental conditions to crop suitability</li>
+            <li>Limited access to precision agriculture technology in rural areas</li>
+          </ul>
+        </div>
+        <div class="text-block">
+          <h3>🎯 Project Objectives</h3>
+          <ul>
+            <li>Build an AI-powered crop recommendation engine</li>
+            <li>Analyze key environmental factors: N, P, K, temperature, humidity, pH, rainfall</li>
+            <li>Provide real-time suitability assessment for target crops</li>
+            <li>Support agricultural researchers and policymakers with data insights</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="text-block">
+          <h3>📖 Literature Review Findings</h3>
+          <ul>
+            <li>Machine Learning achieves 95–99% accuracy in crop prediction tasks</li>
+            <li>Random Forest outperforms other classifiers for agricultural datasets</li>
+            <li>Soil nutrient levels are the strongest predictors of crop suitability</li>
+            <li>Seasonal analysis improves recommendation specificity</li>
+          </ul>
+        </div>
+        <div class="text-block">
+          <h3>💡 Impact &amp; Significance</h3>
+          <ul>
+            <li>Empowers farmers with AI-driven, data-backed farming decisions</li>
+            <li>Reduces resource wastage through targeted crop-soil matching</li>
+            <li>Supports sustainable agricultural practices and food security</li>
+            <li>Bridges the technology gap in precision farming applications</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span><span class="footer-dot"></span>OptiCrop — Smart Agricultural Production Optimization Engine</span>
+    <span>Slide 4 of 20</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 5: DOWNLOAD DATASET ===== -->
+<div class="slide">
+  <div class="slide-header">
+    <div class="slide-logo"><span class="dot"></span> OptiCrop Engine</div>
+    <div class="slide-num">Epic 2 — Data Collection</div>
+  </div>
+  <div class="slide-body">
+    <span class="section-badge gold">📥 Epic 2 — Data Collection &amp; Analysis</span>
+    <h2 class="slide-title">Downloading the <span class="accent-gold">Dataset</span></h2>
+    <div class="metric-row">
+      <div class="metric-box"><div class="metric-num">2,200</div><div class="metric-label">Total Records</div></div>
+      <div class="metric-box"><div class="metric-num">7</div><div class="metric-label">Feature Columns</div></div>
+      <div class="metric-box"><div class="metric-num">22</div><div class="metric-label">Crop Classes</div></div>
+      <div class="metric-box"><div class="metric-num">100</div><div class="metric-label">Samples Per Crop</div></div>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="text-block">
+          <h3>📂 Dataset Source</h3>
+          <p>The <strong>Crop_recommendation.csv</strong> dataset is sourced from Kaggle's open-source agricultural repository. It is available at:</p>
+          <br>
+          <p style="color: #2ed573; font-size: 0.82rem; word-break: break-all;">kaggle.com/datasets/chitrakumari25/smart-agricultural-production-optimizing-engine</p>
+        </div>
+        <div class="text-block">
+          <h3>🔑 Key Features in Dataset</h3>
+          <ul>
+            <li><strong>N</strong> — Nitrogen content in soil (mg/kg)</li>
+            <li><strong>P</strong> — Phosphorous content in soil (mg/kg)</li>
+            <li><strong>K</strong> — Potassium content in soil (mg/kg)</li>
+            <li><strong>temperature</strong> — Temperature in °C</li>
+            <li><strong>humidity</strong> — Relative humidity in %</li>
+            <li><strong>ph</strong> — pH value of the soil</li>
+            <li><strong>rainfall</strong> — Annual rainfall in mm</li>
+            <li><strong>label</strong> — Target crop class</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="text-block">
+          <h3>🌾 22 Supported Crop Classes</h3>
+          <p style="font-size:0.82rem; color: var(--muted); line-height: 1.8;">
+            Rice, Maize, Chickpea, Kidney Beans, Pigeon Peas, Moth Beans, Mung Bean, Black Gram, Lentil, Pomegranate, Banana, Mango, Grapes, Watermelon, Muskmelon, Apple, Orange, Papaya, Coconut, Cotton, Jute, Coffee
+          </p>
+        </div>
+        <div class="code-block">
+<span class="comment"># Load Dataset using Pandas</span>
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+
+df = pd.read_csv(<span class="string">'Crop_recommendation.csv'</span>)
+<span class="keyword">print</span>(df.head())
+<span class="keyword">print</span>(df.shape)
+<span class="comment"># Output: (2200, 8)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span><span class="footer-dot"></span>OptiCrop — Smart Agricultural Production Optimization Engine</span>
+    <span>Slide 5 of 20</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 6: IMPORTING LIBRARIES ===== -->
+<div class="slide">
+  <div class="slide-header">
+    <div class="slide-logo"><span class="dot"></span> OptiCrop Engine</div>
+    <div class="slide-num">Epic 2 — Importing Libraries</div>
+  </div>
+  <div class="slide-body">
+    <span class="section-badge gold">📦 Epic 2 — Data Collection</span>
+    <h2 class="slide-title">Importing the <span class="accent-gold">Libraries</span></h2>
+    <div class="two-col-equal">
+      <div>
+        <div class="code-block">
+<span class="comment"># Numerical and Data Processing</span>
+<span class="keyword">import</span> numpy <span class="keyword">as</span> np
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+
+<span class="comment"># Visualization Libraries</span>
+<span class="keyword">import</span> matplotlib.pyplot <span class="keyword">as</span> plt
+<span class="keyword">import</span> seaborn <span class="keyword">as</span> sns
+plt.style.use(<span class="string">'fivethirtyeight'</span>)
+
+<span class="comment"># Machine Learning Libraries</span>
+<span class="keyword">from</span> sklearn.model_selection <span class="keyword">import</span> train_test_split
+<span class="keyword">from</span> sklearn.ensemble <span class="keyword">import</span> RandomForestClassifier
+<span class="keyword">from</span> sklearn.linear_model <span class="keyword">import</span> LogisticRegression
+<span class="keyword">from</span> sklearn.cluster <span class="keyword">import</span> KMeans
+<span class="keyword">from</span> sklearn.metrics <span class="keyword">import</span> accuracy_score, classification_report
+<span class="keyword">import</span> pickle
+        </div>
+      </div>
+      <div>
+        <div class="text-block">
+          <h3>🔢 NumPy &amp; Pandas</h3>
+          <p>Used for numerical computation, array operations, and structured data handling. Pandas enables efficient loading, slicing, and preprocessing of the agricultural dataset.</p>
+        </div>
+        <div class="text-block">
+          <h3>📊 Matplotlib &amp; Seaborn</h3>
+          <p>Used for generating professional statistical plots. The <strong>FiveThirtyEight</strong> style produces clean, publication-ready analytical graphs for agricultural interpretation.</p>
+        </div>
+        <div class="text-block">
+          <h3>🤖 Scikit-learn &amp; Pickle</h3>
+          <p>Scikit-learn provides ML algorithms (Random Forest, Logistic Regression, K-Means) and evaluation metrics. Pickle serializes the trained model for deployment.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span><span class="footer-dot"></span>OptiCrop — Smart Agricultural Production Optimization Engine</span>
+    <span>Slide 6 of 20</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 7: DATA ANALYSIS ===== -->
+<div class="slide">
+  <div class="slide-header">
+    <div class="slide-logo"><span class="dot"></span> OptiCrop Engine</div>
+    <div class="slide-num">Epic 2 — Data Analysis</div>
+  </div>
+  <div class="slide-body">
+    <span class="section-badge gold">📊 Epic 2 — Analysis</span>
+    <h2 class="slide-title">Univariate, Bivariate &amp; <span class="accent-gold">Multivariate Analysis</span></h2>
+    <div class="content-grid-3">
+      <div class="card">
+        <div class="card-icon">📉</div>
+        <h3>Univariate Analysis</h3>
+        <p>Studies individual features in isolation. Visualizations include:</p>
+        <ul>
+          <li><strong>distplot</strong> — Distribution shape of N, P, K, temp, humidity, pH, rainfall</li>
+          <li><strong>countplot</strong> — Frequency count of each crop class label</li>
+          <li>Identifies skewness, outliers, and feature spread</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-icon">📈</div>
+        <h3>Bivariate Analysis</h3>
+        <p>Studies relationships between pairs of features. Visualizations include:</p>
+        <ul>
+          <li><strong>Scatter plot</strong> — Humidity vs Crop Label</li>
+          <li>Reveals how humidity levels vary across different crop types</li>
+          <li>Identifies environmental impact on specific crop categories</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔬</div>
+        <h3>Multivariate Analysis</h3>
+        <p>Studies relationships among multiple features simultaneously. Visualizations include:</p>
+        <ul>
+          <li><strong>Countplot</strong> — Combined feature analysis across N, P, K, temp, humidity</li>
+          <li><strong>Heatmap</strong> — Correlation matrix of all features</li>
+          <li>Reveals inter-feature dependencies for crop prediction</li>
+        </ul>
+      </div>
+    </div>
+    <div class="text-block" style="margin-top:16px;">
+      <h3>🔍 Key Findings from Analysis</h3>
+      <p>Rainfall and humidity showed the strongest individual correlations with crop labels. Nitrogen and Potassium exhibited moderate correlation, while pH had the most uniform distribution across all crop classes. Seasonal groupings (summer, winter, rainy) showed distinct environmental patterns useful for crop recommendation.</p>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span><span class="footer-dot"></span>OptiCrop — Smart Agricultural Production Optimization Engine</span>
+    <span>Slide 7 of 20</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 8: DATA PREPROCESSING ===== -->
+<div class="slide">
+  <div class="slide-header">
+    <div class="slide-logo"><span class="dot"></span> OptiCrop Engine</div>
+    <div class="slide-num">Epic 3 — Data Pre-processing</div>
+  </div>
+  <div class="slide-body">
+    <span class="section-badge blue">🔧 Epic 3 — Data Pre-processing</span>
+    <h2 class="slide-title">Data <span class="accent">Pre-processing</span> Pipeline</h2>
+    <div class="step-list">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Checking for Null Values</h4>
+          <p>Used <strong>df.shape</strong>, <strong>df.info()</strong>, and <strong>df.isnull().sum()</strong> to inspect the dataset structure, data types, and null records. Dataset confirmed to have no missing values — ensuring clean data for model training.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Handling Outliers using IQR Method</h4>
+          <p>Outliers were identified using boxplots. The Interquartile Range (IQR) method calculated bounds: <strong>Upper = Q3 + 1.5 × IQR</strong> | <strong>Lower = Q1 − 1.5 × IQR</strong>. The Potassium (K) feature contained outliers — <strong>Log transformation</strong> was applied to normalize its distribution.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Extracting Seasonal Crops</h4>
+          <p>Crops were grouped based on seasonal environmental conditions (temperature, humidity, rainfall). This enabled season-specific analysis — identifying optimal crops for <strong>Summer, Winter, and Rainy</strong> seasons, improving recommendation accuracy.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Splitting Data into Train &amp; Test Sets</h4>
+          <p>Dataset was divided into feature variables <strong>X</strong> (N, P, K, temperature, humidity, pH, rainfall) and target variable <strong>y</strong> (crop label). The <strong>train_test_split()</strong> function split data into 80% training and 20% testing with random_state=42 for reproducibility.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span><span class="footer-dot"></span>OptiCrop — Smart Agricultural Production Optimization Engine</span>
+    <span>Slide 8 of 20</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 9: MODEL BUILDING ===== -->
+<div class="slide">
+  <div class="slide-header">
+    <div class="slide-logo"><span class="dot"></span> OptiCrop Engine</div>
+    <div class="slide-num">Epic 4 — Model Building</div>
+  </div>
+  <div class="slide-body">
+    <span class="section-badge">🧠 Epic 4 — Model Building</span>
+    <h2 class="slide-title">Machine Learning <span class="accent">Model Building</span></h2>
+    <div class="content-grid">
+      <div>
+        <div class="text-block">
+          <h3>🔵 K-Means Clustering</h3>
+          <ul>
+            <li>Groups similar agricultural patterns based on environmental features</li>
+            <li><strong>Elbow Method</strong> used to determine optimal cluster count (WCSS values plotted)</li>
+            <li>Model trained using <strong>fit()</strong> and <strong>fit_predict()</strong> methods</li>
+            <li>Identifies meaningful crop groupings and agricultural patterns</li>
+            <li>Unsupervised technique — works without labeled crop data</li>
+          </ul>
+        </div>
+        <div class="code-block">
+<span class="keyword">from</span> sklearn.cluster <span class="keyword">import</span> KMeans
+
+<span class="comment"># Elbow Method</span>
+wcss = []
+<span class="keyword">for</span> i <span class="keyword">in</span> range(1, 11):
+    km = KMeans(n_clusters=i, random_state=42)
+    km.fit(X)
+    wcss.append(km.inertia_)
+
+<span class="comment"># Train with optimal K</span>
+kmeans = KMeans(n_clusters=4, random_state=42)
+labels = kmeans.fit_predict(X)
+        </div>
+      </div>
+      <div>
+        <div class="text-block">
+          <h3>🟢 Logistic Regression</h3>
+          <ul>
+            <li>Supervised classification algorithm for multi-class crop prediction</li>
+            <li>Model trained using the <strong>fit()</strong> method on training data</li>
+            <li>Predictions generated using the <strong>predict()</strong> function</li>
+            <li>Model performance evaluated using accuracy and classification metrics</li>
+            <li>Provides probabilistic confidence scores for each crop class</li>
+          </ul>
+        </div>
+        <div class="code-block">
+<span class="keyword">from</span> sklearn.linear_model <span class="keyword">import</span> LogisticRegression
+
+lr = LogisticRegression(max_iter=1000)
+lr.fit(X_train, y_train)
+
+y_pred = lr.predict(X_test)
+acc = accuracy_score(y_test, y_pred)
+<span class="keyword">print</span>(<span class="string">f"Accuracy: {acc:.4f}"</span>)
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span><span class="footer-dot"></span>OptiCrop — Smart Agricultural Production Optimization Engine</span>
+    <span>Slide 9 of 20</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 10: MODEL EVALUATION ===== -->
+<div class="slide">
+  <div class="slide-header">
+    <div class="slide-logo"><span class="dot"></span> OptiCrop Engine</div>
+    <div class="slide-num">Epic 4 — Model Evaluation</div>
+  </div>
+  <div class="slide-body">
+    <span class="section-badge">📊 Epic 4 — Evaluation &amp; Selection</span>
+    <h2 class="slide-title">Model Evaluation &amp; <span class="accent">Best Model Selection</span></h2>
+    <div class="metric-row">
+      <div class="metric-box"><div class="metric-num">99.3%</div><div class="metric-label">Best Model Accuracy</div></div>
+      <div class="metric-box"><div class="metric-num">0.99</div><div class="metric-label">F1-Score</div></div>
+      <div class="metric-box"><div class="metric-num">0.99</div><div class="metric-label">Precision</div></div>
+      <div class="metric-box"><div class="metric-num">0.99</div><div class="metric-label">Recall</div></div>
+      <div class="metric-box"><div class="metric-num">RF</div><div class="metric-label">Best Algorithm</div></div>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="text-block">
+          <h3>📋 Evaluation Metrics Used</h3>
+          <ul>
+            <li><strong>Accuracy Score</strong> — Overall correct prediction rate</li>
+            <li><strong>Precision</strong> — True positives / (True + False positives)</li>
+            <li><strong>Recall</strong> — True positives / (True positives + False negatives)</li>
+            <li><strong>F1-Score</strong> — Harmonic mean of Precision and Recall</li>
+            <li><strong>Confusion Matrix</strong> — Visual class-by-class prediction breakdown</li>
+            <li><strong>ROC-AUC Score</strong> — Area under the receiver operating curve</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="text-block">
+          <h3>💾 Saving the Best Model</h3>
+          <p>After comparing all models, <strong>Random Forest Classifier</strong> achieved the highest accuracy of 99.32%. The model was serialized using <strong>pickle.dump()</strong> and saved as <strong>model.pkl</strong> for Flask deployment.</p>
+        </div>
+        <div class="code-block">
+<span class="keyword">import</span> pickle
+
+<span class="comment"># Save best model to disk</span>
+<span class="keyword">with</span> open(<span class="string">'model.pkl'</span>, <span class="string">'wb'</span>) <span class="keyword">as</span> f:
+    pickle.dump(rf_model, f)
+
+<span class="comment"># Load model for prediction</span>
+<span class="keyword">with</span> open(<span class="string">'model.pkl'</span>, <span class="string">'rb'</span>) <span class="keyword">as</span> f:
+    model = pickle.load(f)
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span><span class="footer-dot"></span>OptiCrop — Smart Agricultural Production Optimization Engine</span>
+    <span>Slide 10 of 20</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 11: ER DIAGRAM ===== -->
+<div class="slide">
+  <div class="slide-header">
+    <div class="slide-logo"><span class="dot"></span> OptiCrop Engine</div>
+    <div class="slide-num">Entity Relationship Diagram</div>
+  </div>
+  <div class="slide-body">
+    <span class="section-badge">🗄️ Database Design</span>
+    <h2 class="slide-title">
+        Entity Relationship <span class="accent">Diagram</span>
+    </h2>
+
+    <div style="
+        flex:1;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        padding-top:20px;
+    ">
+        <img src="file:///C:/Users/HP/Desktop/er_diagram_opticrop_1782822763351.png"
+             alt="ER Diagram"
+             style="
+                width:100%;
+                max-width:1100px;
+                border-radius:12px;
+                border:2px solid rgba(46,213,115,0.25);
+                box-shadow:0 10px 30px rgba(0,0,0,.35);
+             ">
+    </div>
+</div>
+  </div>
+  <div class="slide-footer">
+    <span><span class="footer-dot"></span>OptiCrop — Smart Agricultural Production Optimization Engine</span>
+    <span>Slide 11 of 20</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 12: APPLICATION BUILDING ===== -->
+<div class="slide">
+  <div class="slide-header">
+    <div class="slide-logo"><span class="dot"></span> OptiCrop Engine</div>
+    <div class="slide-num">Epic 5 — Application Building</div>
+  </div>
+  <div class="slide-body">
+    <span class="section-badge">🌐 Epic 5 — Application Building</span>
+    <h2 class="slide-title">Flask Web <span class="accent">Application</span> Architecture</h2>
+    <div class="two-col">
+      <div>
+        <div class="text-block">
+          <h3>🏗️ Application Structure</h3>
+          <ul>
+            <li><strong>app.py</strong> — Flask backend server with routes</li>
+            <li><strong>model.pkl</strong> — Trained ML model (loaded at startup)</li>
+            <li><strong>templates/</strong> — HTML pages (Home, About, FindYourCrop)</li>
+            <li><strong>static/</strong> — CSS stylesheets and JavaScript files</li>
+          </ul>
+        </div>
+        <div class="text-block">
+          <h3>🔀 URL Routes Defined</h3>
+          <ul>
+            <li><strong>/ (Home)</strong> — Landing page introduction</li>
+            <li><strong>/about</strong> — Project information page</li>
+            <li><strong>/findyourcrop</strong> — Crop prediction form (POST)</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="code-block">
+<span class="keyword">from</span> flask <span class="keyword">import</span> Flask, render_template, request
+<span class="keyword">import</span> pickle, numpy <span class="keyword">as</span> np
+
+app = Flask(__name__)
+
+<span class="comment"># Load trained ML model</span>
+model = pickle.load(open(<span class="string">'model.pkl'</span>, <span class="string">'rb'</span>))
+
+<span class="comment"># Define URL Routes</span>
+@app.route(<span class="string">'/'</span>)
+<span class="keyword">def</span> home():
+    <span class="keyword">return</span> render_template(<span class="string">'index.html'</span>)
+
+@app.route(<span class="string">'/findyourcrop'</span>, methods=[<span class="string">'POST'</span>])
+<span class="keyword">def</span> predict():
+    features = [float(x) <span class="keyword">for</span> x <span class="keyword">in</span> request.form.values()]
+    prediction = model.predict([features])[0]
+    <span class="keyword">return</span> render_template(<span class="string">'result.html'</span>, crop=prediction)
+
+<span class="keyword">if</span> __name__ == <span class="string">'__main__'</span>:
+    app.run(debug=<span class="keyword">True</span>)
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span><span class="footer-dot"></span>OptiCrop — Smart Agricultural Production Optimization Engine</span>
+    <span>Slide 12 of 20</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 13: RUNNING APPLICATION ===== -->
+<div class="slide">
+  <div class="slide-header">
+    <div class="slide-logo"><span class="dot"></span> OptiCrop Engine</div>
+    <div class="slide-num">Epic 5 — Running the Application</div>
+  </div>
+  <div class="slide-body">
+    <span class="section-badge">🚀 Epic 5 — Run &amp; Deploy</span>
+    <h2 class="slide-title">Running the <span class="accent">OptiCrop Application</span></h2>
+    <div class="step-list">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Open the Project in Visual Studio Code</h4>
+          <p>Open VS Code, navigate to the project folder and ensure all folders (templates/, static/, data/, models/) are imported and visible in the Explorer panel.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Train the Model (First Time Only)</h4>
+          <p>Open the terminal and run: <strong style="color: #2ed573;">python train.py</strong> — This downloads the dataset, trains the Random Forest model, and saves model.pkl and crop_stats.json to disk.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Launch the Flask Application</h4>
+          <p>In the terminal, run: <strong style="color: #2ed573;">python app.py</strong> — Flask development server starts and displays a URL (typically http://127.0.0.1:5000).</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Access the Application in Browser</h4>
+          <p>Click on the URL shown in terminal or paste <strong style="color: #2ed573;">http://127.0.0.1:5000</strong> into your browser to access the OptiCrop dashboard and all three scenario modules.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <h4>Test All Three Scenarios</h4>
+          <p>Navigate to <strong>Crop Recommendation</strong>, adjust the sliders, and click Predict. Then test <strong>Suitability Assessment</strong> and the <strong>Research Dashboard</strong> to verify all modules function correctly.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span><span class="footer-dot"></span>OptiCrop — Smart Agricultural Production Optimization Engine</span>
+    <span>Slide 13 of 20</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 14: CONCLUSION ===== -->
+<div class="slide">
+  <div class="slide-header">
+    <div class="slide-logo"><span class="dot"></span> OptiCrop Engine</div>
+    <div class="slide-num">Conclusion</div>
+  </div>
+  <div class="slide-body">
+    <span class="section-badge">✅ Conclusion</span>
+    <h2 class="slide-title">Project <span class="accent">Conclusion</span> &amp; Outcomes</h2>
+    <div class="conclusion-grid">
+      <div class="conclusion-card">
+        <h3 style="color: var(--green);">🎯 Objectives Achieved</h3>
+        <p>All three project scenarios were successfully implemented: Smart Crop Recommendation (Scenario 1), Crop Suitability Assessment (Scenario 2), and Agricultural Research Dashboard (Scenario 3).</p>
+      </div>
+      <div class="conclusion-card">
+        <h3 style="color: var(--gold);">🤖 Model Performance</h3>
+        <p>The Random Forest Classifier achieved 99.32% prediction accuracy across 22 crop classes. The model reliably predicts the optimal crop given soil nutrient levels and environmental conditions.</p>
+      </div>
+      <div class="conclusion-card">
+        <h3 style="color: #1e90ff;">🌐 Application Delivered</h3>
+        <p>A fully functional Flask web application was developed with a premium glassmorphic dark-theme UI, interactive input sliders, real-time crop recommendations, and a research analytics dashboard.</p>
+      </div>
+    </div>
+    <div style="margin-top: 20px;">
+      <div class="text-block">
+        <h3>🚀 Future Scope</h3>
+        <p>Future enhancements include real-time weather API integration, mobile application development, expanding to 50+ crop classes, multi-language support for rural farmers, satellite-based soil data integration, and cloud deployment for global accessibility.</p>
+      </div>
+    </div>
+    <div class="metric-row" style="margin-top: 16px; margin-bottom: 0;">
+      <div class="metric-box"><div class="metric-num">3</div><div class="metric-label">Scenarios Built</div></div>
+      <div class="metric-box"><div class="metric-num">22</div><div class="metric-label">Crops Supported</div></div>
+      <div class="metric-box"><div class="metric-num">99.3%</div><div class="metric-label">Model Accuracy</div></div>
+      <div class="metric-box"><div class="metric-num">2200</div><div class="metric-label">Training Records</div></div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span><span class="footer-dot"></span>OptiCrop — Smart Agricultural Production Optimization Engine</span>
+    <span>Slide 14 of 20</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 15: THANK YOU ===== -->
+<div class="slide title-slide">
+  <div class="slide-header">
+    <div class="slide-logo"><span class="dot"></span> OptiCrop Engine</div>
+    <div class="slide-num">Thank You</div>
+  </div>
+  <div class="slide-body">
+    <span class="title-tag">🎓 Internship Presentation</span>
+    <h1 class="main-title" style="font-size: 3rem;">Thank You!</h1>
+    <div class="title-divider"></div>
+    <p class="sub-title" style="margin-bottom: 30px;">Smart Agricultural Production Optimization Engine — OptiCrop</p>
+    <div class="title-meta">
+      <div class="meta-item">
+        <span class="meta-label">Developed By</span>
+        <span class="meta-value">
+          Ponnaganti Bala Venkatesh<br></br>
+
+          Peddyredla Revanth Roshan<br></br>
+          Khandavalli D V Sri Padmini Alias Dimple <br></br> 
+          Kanamareddy Manikanta<br><br>
+          Dadi Rama Krishna
+         
+          
+        
+           </span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">GitHub Repository</span>
+        <span class="meta-value" style="color: var(--green); font-size: 0.85rem;">github.com/balavenkatesh770-gif/opti-crop</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Tech Stack</span>
+        <span class="meta-value">Flask · Scikit-learn · Pandas · Seaborn</span>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span><span class="footer-dot"></span>OptiCrop — Smart Agricultural Production Optimization Engine</span>
+    <span>Slide 15 of 20</span>
+  </div>
+</div>
+
+<!-- SAVE TO PDF BUTTON -->
+<div style="text-align: center; padding: 40px; font-family: 'Inter', sans-serif;">
+  <p style="color: #57606f; margin-bottom: 16px; font-size: 0.9rem;">To save as PDF: Press <strong style="color: #2ed573;">Ctrl + P</strong> → Change destination to <strong style="color: #2ed573;">"Save as PDF"</strong> → Click Save</p>
+  <button onclick="window.print()" style="background: linear-gradient(135deg, #2ed573, #1abc9c); color: #000; border: none; padding: 14px 32px; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; font-family: 'Outfit', sans-serif;">🖨️ Save as PDF</button>
+</div>
+
+</body>
+</html>
